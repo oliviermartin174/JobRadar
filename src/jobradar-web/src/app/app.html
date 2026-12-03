@@ -1,0 +1,37 @@
+<main>
+  <header>
+    <p class="eyebrow">VEILLE TECHNOLOGIQUE</p>
+    <h1>JobRadar</h1>
+    <p>Explorer les tendances IT avec Google Jobs, sans conserver de données personnelles.</p>
+  </header>
+  <section class="search-card" aria-label="Recherche d'offres">
+    <label>Technologies recherchées<input [(ngModel)]="query" aria-label="Technologies recherchées" /></label>
+    <label>Marché<input [(ngModel)]="location" aria-label="Marché" /></label>
+    <button (click)="search()" [disabled]="loading()">{{ loading() ? 'Analyse…' : 'Rechercher' }}</button>
+  </section>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (result(); as data) {
+    <section class="status">
+      <span [class.demo]="data.isDemo">{{ data.isDemo ? 'MODE DÉMO' : 'SERPAPI LIVE' }}</span>
+      <p>Source : {{ data.provider }} · {{ data.jobs.length }} offres analysées</p>
+      @if (data.isDemo) { <p class="hint">Les offres affichées sont des exemples de démonstration.</p> }
+    </section>
+    <div class="results-heading"><div><p class="section-label">EXPLORER LE MARCHÉ</p><h2>Offres repérées</h2></div><span>{{ data.jobs.length }} résultats</span></div>
+    @if (data.jobs.length === 0) { <p class="empty">Aucune offre trouvée. Essayez une recherche plus large, par exemple « développeur logiciel ».</p> }
+    <section class="jobs">
+      @for (job of data.jobs; track $index) {
+        <article class="job-card">
+          <div class="card-top"><div class="company-icon" aria-hidden="true">{{ (job.company || '•').charAt(0).toUpperCase() }}</div><div><p class="company">{{ job.company || 'Entreprise non précisée' }}</p><p class="location">{{ job.location || 'Lieu non précisé' }}</p></div></div>
+          <h3>{{ job.title }}</h3>
+          <p class="excerpt">{{ job.description || 'Aucune description disponible.' }}</p>
+          <div class="skills">@for (skill of job.skills; track skill) { <span>{{ skill }}</span> }</div>
+          @if (job.description) { <details><summary>Voir la description complète</summary><p class="full-description">{{ job.description }}</p></details> }
+        </article>
+      }
+    </section>
+    <button class="trends" (click)="analyseTrends()">Analyser les tendances</button>
+  }
+  @if (trends(); as report) {
+    <section class="trend-card"><h2>Tendances détectées</h2><p>{{ report.jobsAnalysed }} offres prises en compte</p><div class="skills">@for (trend of report.topSkills; track trend.skill) { <span>{{ trend.skill }} · {{ trend.mentions }}</span> }</div></section>
+  }
+</main>
